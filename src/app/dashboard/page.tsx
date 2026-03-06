@@ -1,0 +1,25 @@
+export default function DashboardPage() {
+  return (
+    <div className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-3xl font-bold">Overview</h1>
+        <p className="text-zinc-400 mt-1">Welcome to your dashboard</p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-xl bg-zinc-900 border border-zinc-800 px-6 py-5">
+          <p className="text-zinc-400 text-sm">Total Users</p>
+          <p className="text-3xl font-bold mt-1">0</p>
+        </div>
+        <div className="rounded-xl bg-zinc-900 border border-zinc-800 px-6 py-5">
+          <p className="text-zinc-400 text-sm">Active</p>
+          <p className="text-3xl font-bold mt-1">0</p>
+        </div>
+        <div className="rounded-xl bg-zinc-900 border border-zinc-800 px-6 py-5">
+          <p className="text-zinc-400 text-sm">New Today</p>
+          <p className="text-3xl font-bold mt-1">0</p>
+        </div>
+      </div>
+    </div>
+  )
+}

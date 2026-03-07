@@ -220,7 +220,7 @@ export default function HomeClient({ session, platforms }: Props) {
             <div className="w-3 h-3 rounded-full bg-red-500/60" />
             <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
             <div className="w-3 h-3 rounded-full bg-green-500/60" />
-            <span className="ml-3 text-xs text-zinc-600">myplayfolio.app / library</span>
+            <span className="ml-3 text-xs text-zinc-600">myplayfolio.pp.ua / library</span>
           </div>
           {/* Mock library content */}
           <div className="p-6 flex flex-col gap-4">

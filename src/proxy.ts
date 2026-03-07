@@ -7,13 +7,15 @@ export default auth((req) => {
   const pathname = req.nextUrl.pathname
 
   const isLoginPage = pathname === '/login'
+  const isRegisterPage = pathname === '/register'
   const isDashboard = pathname.startsWith('/dashboard')
+  const isLibrary = pathname.startsWith('/library')
 
-  if (!isLoggedIn) {
+  if (!isLoggedIn && (isDashboard || isLibrary)) {
     return NextResponse.redirect(new URL('/login', req.url))
   }
 
-  if (isLoggedIn && isLoginPage) {
+  if (isLoggedIn && (isLoginPage || isRegisterPage)) {
     return NextResponse.redirect(
       new URL(role === 'admin' ? '/dashboard' : '/', req.url)
     )

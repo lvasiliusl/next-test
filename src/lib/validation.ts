@@ -1,4 +1,5 @@
 import validator from 'validator'
+import { ROLES } from '@/lib/roles'
 
 export interface ValidationErrors {
   username?: string
@@ -8,13 +9,18 @@ export interface ValidationErrors {
   role?: string
 }
 
-const rules = {
+export interface PlatformValidationErrors {
+  name?: string
+  icon?: string
+}
+
+const userRules = {
   username: (value: unknown): string | undefined => {
     if (typeof value !== 'string' || validator.isEmpty(value))
       return 'Username is required'
     if (!validator.isLength(value, { min: 3, max: 32 }))
       return 'Username must be between 3 and 32 characters'
-    if (!validator.isAlphanumeric(value.replace(/_/g, 'a')))
+    if (!/^[a-zA-Z0-9_]+$/.test(value))
       return 'Username can only contain letters, numbers and underscores'
   },
 
@@ -56,8 +62,22 @@ const rules = {
   role: (value: unknown): string | undefined => {
     if (typeof value !== 'string' || validator.isEmpty(value))
       return 'Role is required'
-    if (!validator.isIn(value, ['admin', 'user']))
+    if (!validator.isIn(value, [ROLES.ADMIN, ROLES.USER]))
       return 'Role must be either admin or user'
+  },
+}
+
+const platformRules = {
+  name: (value: unknown): string | undefined => {
+    if (typeof value !== 'string' || validator.isEmpty(validator.trim(value)))
+      return 'Name is required'
+    if (!validator.isLength(value.trim(), { min: 1, max: 64 }))
+      return 'Name is too long'
+  },
+
+  icon: (value: unknown): string | undefined => {
+    if (typeof value !== 'string' || validator.isEmpty(validator.trim(value)))
+      return 'Icon is required'
   },
 }
 
@@ -69,13 +89,12 @@ export function validateCreateUser(data: {
   role: unknown
 }): ValidationErrors | null {
   const errors: ValidationErrors = {
-    username: rules.username(data.username),
-    firstName: rules.firstName(data.firstName),
-    lastName: rules.lastName(data.lastName),
-    password: rules.password(data.password),
-    role: rules.role(data.role),
+    username: userRules.username(data.username),
+    firstName: userRules.firstName(data.firstName),
+    lastName: userRules.lastName(data.lastName),
+    password: userRules.password(data.password),
+    role: userRules.role(data.role),
   }
-
   const hasErrors = Object.values(errors).some(Boolean)
   return hasErrors ? errors : null
 }
@@ -88,13 +107,24 @@ export function validateUpdateUser(data: {
   role: unknown
 }): ValidationErrors | null {
   const errors: ValidationErrors = {
-    username: rules.username(data.username),
-    firstName: rules.firstName(data.firstName),
-    lastName: rules.lastName(data.lastName),
-    password: rules.passwordOptional(data.password),
-    role: rules.role(data.role),
+    username: userRules.username(data.username),
+    firstName: userRules.firstName(data.firstName),
+    lastName: userRules.lastName(data.lastName),
+    password: userRules.passwordOptional(data.password),
+    role: userRules.role(data.role),
   }
+  const hasErrors = Object.values(errors).some(Boolean)
+  return hasErrors ? errors : null
+}
 
+export function validatePlatform(data: {
+  name: unknown
+  icon: unknown
+}): PlatformValidationErrors | null {
+  const errors: PlatformValidationErrors = {
+    name: platformRules.name(data.name),
+    icon: platformRules.icon(data.icon),
+  }
   const hasErrors = Object.values(errors).some(Boolean)
   return hasErrors ? errors : null
 }

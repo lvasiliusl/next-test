@@ -1,8 +1,7 @@
 import mongoose, { Model, Schema } from 'mongoose'
 import { randomUUID } from 'crypto'
 import bcrypt from 'bcryptjs'
-
-export type UserRole = 'admin' | 'user'
+import { UserRole } from '@/lib/roles'
 
 export interface IUser {
   _id: string

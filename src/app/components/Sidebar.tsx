@@ -7,6 +7,7 @@ import { logout } from '@/actions/auth'
 const links = [
   { href: '/dashboard', label: 'Overview' },
   { href: '/dashboard/users', label: 'Users' },
+  { href: '/dashboard/platforms', label: 'Platforms' },
 ]
 
 export default function Sidebar() {

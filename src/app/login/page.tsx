@@ -1,18 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import ReCAPTCHA from 'react-google-recaptcha'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { login } from '@/actions/auth'
 
 export default function LoginPage() {
   const router = useRouter()
+  const recaptchaRef = useRef<ReCAPTCHA>(null)
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
   async function handleSubmit(formData: FormData) {
     setPending(true)
     setError('')
+
+    const token = await recaptchaRef.current?.executeAsync()
+    recaptchaRef.current?.reset()
+
+    if (token) {
+      formData.append('recaptchaToken', token)
+    }
 
     const result = await login(formData)
 
@@ -77,6 +86,13 @@ export default function LoginPage() {
             Create one
           </Link>
         </p>
+
+        <ReCAPTCHA
+          ref={recaptchaRef}
+          size="invisible"
+          sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''}
+          theme="dark"
+        />
 
       </div>
     </main>

@@ -5,6 +5,7 @@ import { AuthError } from 'next-auth'
 import { validateCreateUser } from '@/lib/validation'
 import { ValidationErrors } from '@/lib/validation'
 import { createUserInDb, UsernameConflictError } from '@/lib/userService'
+import { verifyRecaptcha } from '@/lib/recaptcha'
 
 export interface LoginResult {
   success: boolean
@@ -18,6 +19,12 @@ export interface RegisterResult {
 }
 
 export async function login(formData: FormData): Promise<LoginResult> {
+  const recaptchaToken = formData.get('recaptchaToken') as string
+  const isHuman = await verifyRecaptcha(recaptchaToken)
+  if (!isHuman) {
+    return { success: false, error: 'reCAPTCHA verification failed. Are you a bot?' }
+  }
+
   try {
     await signIn('credentials', {
       username: formData.get('username'),
@@ -34,6 +41,12 @@ export async function login(formData: FormData): Promise<LoginResult> {
 }
 
 export async function register(formData: FormData): Promise<RegisterResult> {
+  const recaptchaToken = formData.get('recaptchaToken') as string
+  const isHuman = await verifyRecaptcha(recaptchaToken)
+  if (!isHuman) {
+    return { success: false, error: 'reCAPTCHA verification failed. Are you a bot?' }
+  }
+
   const raw = {
     username: formData.get('username'),
     firstName: formData.get('firstName'),

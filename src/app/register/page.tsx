@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import ReCAPTCHA from 'react-google-recaptcha'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { register } from '@/actions/auth'
@@ -8,6 +9,7 @@ import { ValidationErrors } from '@/lib/validation'
 
 export default function RegisterPage() {
   const router = useRouter()
+  const recaptchaRef = useRef<ReCAPTCHA>(null)
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({})
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
@@ -16,6 +18,13 @@ export default function RegisterPage() {
     setPending(true)
     setFieldErrors({})
     setError('')
+
+    const token = await recaptchaRef.current?.executeAsync()
+    recaptchaRef.current?.reset()
+
+    if (token) {
+      formData.append('recaptchaToken', token)
+    }
 
     const result = await register(formData)
 
@@ -112,10 +121,17 @@ export default function RegisterPage() {
           Already have an account?{' '}
           <Link href="/login" className="text-blue-400 hover:text-blue-300 transition">
             Sign in
-            </Link>
+          </Link>
         </p>
+
+        <ReCAPTCHA
+          ref={recaptchaRef}
+          size="invisible"
+          sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''}
+          theme="dark"
+        />
 
       </div>
     </main>
-)
+  )
 }
